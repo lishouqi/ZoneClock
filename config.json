@@ -1,0 +1,21 @@
+{
+  "api": {
+    "apiKey": "7da816bb-4842-49dc-b932-99007dac3ea2",
+    "endpoint": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+    "model": "ep-20250424170354-52mbn"
+  },
+  "detection": {
+    "checkInterval": 1000,
+    "screenshotQuality": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "timeFlow": {
+    "workFlowMin": 0.8,
+    "workFlowDecrement": 0.01,
+    "entertainmentFlowMax": 1.2,
+    "entertainmentFlowIncrement": 0.01,
+    "idleFlow": 1.0
+  }
+}

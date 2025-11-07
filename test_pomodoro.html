@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄钟测试</title>
+    <style>
+        .test-container {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .test-button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #45a049;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            min-width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>番茄钟功能测试</h1>
+        <p>这个测试页面用于验证番茄钟模态框功能是否正常工作。</p>
+        <button class="test-button" onclick="testShowModal()">测试显示模态框</button>
+        <button class="test-button" onclick="testGlobalFunction()">测试全局函数</button>
+    </div>
+
+    <!-- 测试模态框 -->
+    <div id="test-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>测试模态框</h3>
+            <p>这个模态框应该能正常显示和关闭。</p>
+            <div class="modal-buttons">
+                <button onclick="testCloseModal()" class="test-button">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 测试全局函数
+        function testShowModal() {
+            const modal = document.getElementById('test-modal');
+            modal.style.display = 'flex';
+            console.log('模态框已显示');
+        }
+
+        function testCloseModal() {
+            const modal = document.getElementById('test-modal');
+            modal.style.display = 'none';
+            console.log('模态框已关闭');
+        }
+
+        function testGlobalFunction() {
+            console.log('全局函数测试正常');
+            alert('全局函数工作正常！');
+        }
+
+        // 测试点击外部关闭
+        document.addEventListener('click', (e) => {
+            const modal = document.getElementById('test-modal');
+            if (modal && modal.style.display === 'flex' && !modal.contains(e.target)) {
+                modal.style.display = 'none';
+                console.log('点击外部关闭模态框');
+            }
+        });
+
+        console.log('测试页面加载完成');
+    </script>
+</body>
+</html>

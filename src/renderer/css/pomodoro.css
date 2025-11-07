@@ -1,0 +1,79 @@
+/* 番茄钟模式样式 */
+.pomodoro-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#pomodoro-canvas {
+    margin-bottom: 10px;
+}
+
+.pomodoro-time {
+    font-size: 2rem;
+    font-weight: 300;
+    color: #ffffff;
+    text-align: center;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    letter-spacing: 1px;
+}
+
+/* 番茄钟画布样式 */
+#pomodoro-canvas {
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+/* 动画效果 */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.pomodoro-container.animated {
+    animation: pulse 2s infinite;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .pomodoro-container {
+        padding: 15px;
+    }
+
+    #pomodoro-canvas {
+        width: 150px;
+        height: 150px;
+    }
+
+    .pomodoro-time {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .pomodoro-container {
+        padding: 10px;
+    }
+
+    #pomodoro-canvas {
+        width: 120px;
+        height: 120px;
+    }
+
+    .pomodoro-time {
+        font-size: 1.2rem;
+    }
+}

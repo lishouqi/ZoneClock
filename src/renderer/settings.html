@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZoneClock - 设置</title>
+    <link rel="stylesheet" href="css/settings.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+        }
+
+        .settings-page {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .settings-container {
+            background: transparent;
+            border: none;
+            padding: 0;
+            width: 100%;
+            max-width: 100%;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-page">
+        <div class="settings-container">
+            <div class="settings-header">
+                <h2>设置</h2>
+            </div>
+            <div class="settings-tabs">
+                <button class="tab-btn active" data-tab="api">API设置</button>
+                <button class="tab-btn" data-tab="general">通用设置</button>
+            </div>
+            <div class="tab-content">
+                <!-- API设置面板 -->
+                <div id="api-tab" class="tab-pane active">
+                    <div class="form-group">
+                        <label for="api-key">API密钥</label>
+                        <input type="password" id="api-key" placeholder="请输入API密钥">
+                    </div>
+                    <div class="form-group">
+                        <label for="api-secret">API密钥（可选）</label>
+                        <input type="password" id="api-secret" placeholder="请输入API密钥">
+                    </div>
+                    <div class="api-status">
+                        <span>状态: </span>
+                        <span id="api-status-text">未连接</span>
+                        <div style="margin-top: 10px;">
+                            <button id="test-api-btn" class="btn-secondary">测试连接</button>
+                            <button id="clear-api-btn" class="btn-secondary" style="display: none;">清除凭据</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- 通用设置面板 -->
+                <div id="general-tab" class="tab-pane">
+                    <div class="form-group">
+                        <label>专注时流速 <span id="focus-speed-value">0.8x</span></label>
+                        <input type="range" id="focus-speed" min="0.5" max="0.9" step="0.1" value="0.8">
+                    </div>
+                    <div class="form-group">
+                        <label>番茄钟时长（分钟）</label>
+                        <input type="number" id="pomodoro-duration" min="1" max="60" value="25">
+                    </div>
+                    <div class="form-group">
+                        <label>截图间隔（秒）</label>
+                        <input type="number" id="screenshot-interval" min="30" max="300" value="60">
+                    </div>
+                </div>
+            </div>
+            <div class="settings-footer">
+                <button id="cancel-settings" class="btn-secondary">取消</button>
+                <button id="save-settings" class="btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/settings.js"></script>
+    <script>
+        // 独立设置窗口初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initializeSettings === 'function') {
+                initializeSettings();
+            }
+
+            // 关闭窗口按钮
+            document.getElementById('cancel-settings').addEventListener('click', () => {
+                window.close();
+            });
+
+            document.getElementById('save-settings').addEventListener('click', async () => {
+                if (typeof settingsManager !== 'undefined' && settingsManager) {
+                    const success = await settingsManager.saveSettings();
+                    if (success) {
+                        setTimeout(() => window.close(), 500);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

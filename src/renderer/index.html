@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZoneClock</title>
+    <link rel="stylesheet" href="css/normal.css">
+    <style>
+        /* 复古翻页时钟风格 - 全局样式 */
+        body, html {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden; /* 禁止滚动条 */
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 模式容器基础样式 */
+        .mode-container {
+            position: relative;
+            z-index: 1;
+            overflow: hidden; /* 禁止滚动条 */
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 复古翻页时钟容器 */
+        .clock-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+            cursor: context-menu;
+            background: transparent;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* 禁止滚动条 */
+            -webkit-app-region: no-drag; /* 禁用拖动，允许右键菜单 */
+        }
+
+        .clock-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            cursor: move;
+            background: transparent;
+            overflow: hidden; /* 禁止滚动条 */
+            -webkit-app-region: no-drag; /* 完全禁用系统拖动，使用JS实现 */
+        }
+
+        /* 时间数字卡片 - 复古翻页风格 */
+        .time-card {
+            background: #2c2c2c; /* 深灰色卡片 */
+            color: #e0e0e0; /* 浅灰色文字 */
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 0 0.2rem;
+            text-align: center;
+            min-width: 60px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-app-region: no-drag; /* 禁用拖动，允许右键菜单 */
+        }
+
+        /* 数字样式 */
+        .time-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #e0e0e0;
+            display: block;
+            position: relative;
+            z-index: 2;
+            line-height: 1;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 翻页缝隙线 */
+        .flip-line {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #666, transparent);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        /* 冒号分隔符 */
+        .time-separator {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #e0e0e0;
+            margin: 0 0.2rem;
+            opacity: 0.7;
+            -webkit-app-region: no-drag; /* 禁用拖动，允许右键菜单 */
+        }
+
+        /* 番茄钟模式 - 保持与正常时钟一致的风格 */
+        .pomodoro-display {
+            display: flex;
+            flex-direction: row; /* 改为水平排列 */
+            align-items: center; /* 垂直居中 */
+            justify-content: center; /* 水平居中 */
+            padding: 1rem;
+            background: transparent;
+            cursor: move;
+        }
+
+        /* 番茄钟状态提示 */
+        .pomodoro-status {
+            margin-top: 0.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4CAF50;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* 番茄钟设置界面 - 内联显示，与时钟同样大小 */
+        .pomodoro-settings {
+            display: none;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 1rem;
+            cursor: default;
+            overflow: hidden; /* 禁止滚动条 */
+            background: rgba(0, 0, 0, 0.85); /* 半透明深色背景 */
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .pomodoro-settings.active {
+            display: flex;
+        }
+
+        .settings-title {
+            font-size: 1rem; /* 放大字号 */
+            color: #4CAF50;
+            font-weight: 700; /* 更粗 */
+            white-space: nowrap;
+            margin-left: 0.5rem; /* 左边距，往右移 */
+            margin-right: 0.5rem;
+        }
+
+        .settings-label {
+            font-size: 0.7rem;
+            color: #e0e0e0;
+            white-space: nowrap;
+        }
+
+        .settings-input {
+            width: 50px;
+            padding: 0.3rem;
+            border: 1px solid #404040;
+            border-radius: 4px;
+            background: #2c2c2c;
+            color: #e0e0e0;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        .settings-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .settings-btn {
+            padding: 0.3rem 0.6rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .settings-btn.primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .settings-btn.primary:hover {
+            background: #45a049;
+        }
+
+        .settings-btn.secondary {
+            background: #404040;
+            color: #e0e0e0;
+        }
+
+        .settings-btn.secondary:hover {
+            background: #505050;
+        }
+
+        .settings-btn.danger {
+            background: #d32f2f;
+            color: white;
+        }
+
+        .settings-btn.danger:hover {
+            background: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <!-- 简单时钟模式 -->
+    <div id="normal-mode" class="mode-container active">
+        <!-- 右键触发区域 - 整个容器 -->
+        <div class="clock-container" id="clock-container">
+            <!-- 时钟显示 -->
+            <div class="clock-display" id="clock-display" style="display: flex;">
+                <div class="time-card">
+                    <span class="time-number" id="hours">00</span>
+                    <div class="flip-line"></div>
+                </div>
+                <span class="time-separator">:</span>
+                <div class="time-card">
+                    <span class="time-number" id="minutes">00</span>
+                    <div class="flip-line"></div>
+                </div>
+            </div>
+
+            <!-- 番茄钟设置界面 - 内联显示 -->
+            <div class="pomodoro-settings" id="pomodoro-settings">
+                <span class="settings-title">番茄钟</span>
+                <input type="number" id="pomodoro-input" class="settings-input" min="1" max="60" value="45">
+                <span class="settings-label">分钟</span>
+                <button onclick="startPomodoro()" class="settings-btn primary">开始</button>
+                <button onclick="closePomodoroSettings()" class="settings-btn secondary">取消</button>
+                <button onclick="quitApp()" class="settings-btn danger">退出</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 番茄钟模式 - 简洁的分钟倒计时显示 -->
+    <div id="pomodoro-mode" class="mode-container" style="display: none;">
+        <div class="clock-display" id="pomodoro-display" style="flex-direction: row;">
+            <div class="time-card">
+                <span class="time-number" id="pomodoro-minutes">25</span>
+                <div class="flip-line"></div>
+            </div>
+            <span class="time-separator">:</span>
+            <div class="time-card">
+                <span class="time-number" id="pomodoro-seconds">00</span>
+                <div class="flip-line"></div>
+            </div>
+        </div>
+        <div class="pomodoro-status" style="position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); white-space: nowrap;">专注中</div>
+    </div>
+
+    <!-- 取消番茄钟确认界面 - 内联显示 -->
+    <div id="cancel-pomodoro-settings" class="pomodoro-settings" style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; background: rgba(0, 0, 0, 0.9); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);">
+        <span class="settings-title">番茄钟</span>
+        <span class="settings-label">确定退出？</span>
+        <button onclick="cancelPomodoro()" class="settings-btn primary">确定</button>
+        <button onclick="closeCancelSettings()" class="settings-btn secondary">取消</button>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
